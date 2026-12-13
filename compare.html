@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DBC File Compare Online — Side-by-Side CAN Diff | DBCViz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="viewer.html"><span class="brand-mark">DBC</span><span>DBCViz Offline</span></a>
+      <nav class="main-nav">
+        <a href="viewer.html" class="">DBC Viewer</a><a href="compare.html" class="active">DBC Compare</a><a href="plotter.html" class="">Log Plotter</a><a href="codegen.html" class="">DBC to Code</a>
+        <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="nav-cta">Web Pro ($39)</a>
+      </nav>
+    </div>
+  </header>
+  <main><div class="wrap">
+<section class="hero">
+  <div class="hero-kicker">STRUCTURAL CAN DIFF · ZERO UPLOAD · INSTANT PR REVIEW</div>
+  <h1>Side-by-Side DBC Compare &amp; Breaking-Change Diff</h1>
+  <p class="hero-lead"><strong>Answer-First:</strong> Compare any two <code>.dbc</code> revisions locally in your browser to immediately flag wire-breaking CAN ID removals, bit-start shifts, endianness flips, and scale/offset edits that plain Git text diffs miss.</p>
+</section>
+
+<section class="panel">
+  <div id="dbc-diff-kpi" class="kpi-row"></div>
+  <div class="grid-2" style="margin-bottom:14px;">
+    <div>
+      <div class="panel-head"><h2>Baseline DBC (Rev A)</h2></div>
+      <textarea id="dbc-diff-a" class="code-in" aria-label="Baseline DBC Rev A"></textarea>
+    </div>
+    <div>
+      <div class="panel-head"><h2>Updated DBC (Rev B)</h2></div>
+      <textarea id="dbc-diff-b" class="code-in" aria-label="Updated DBC Rev B"></textarea>
+    </div>
+  </div>
+  <div style="margin-bottom:16px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button type="button" id="btn-run-diff" class="btn btn-primary">Compare Revisions Now</button>
+    <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn">Unlock Automated GitHub CI/CD Diff API ($49/mo)</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>Severity</th><th>Message / Signal Target</th><th>Structural Change Detail</th></tr></thead>
+      <tbody id="dbc-diff-output"></tbody>
+    </table>
+  </div>
+  
+<div class="lane-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <strong>Batch Multi-File Report &amp; Full 1M-Frame Export</strong>
+      <div style="font-size:0.84rem;color:var(--ink-muted);">Free browser inspection is unlimited up to 20MB locally. Cloud batch reports use Fast Lane (instant for Pro/Team) or Free Slow Queue (shared non-priority queue).</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" data-slow-lane-trigger="1">Run in Free Slow Queue</button>
+      <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn btn-primary">Upgrade to Pro Fast Lane ($39)</a>
+    </div>
+  </div>
+  <div id="g66-slow-lane-status" class="lane-status" role="status" aria-live="polite">
+    <div><strong>Free Slow Queue Active:</strong> <span id="g66-queue-eta">Queued in shared free lane — resources are limited during peak hours. Please keep this page open while processing continues safely without errors.</span></div>
+    <form id="g66-email-notify-form" class="input-row">
+      <input id="g66-notify-email" type="email" placeholder="Work email for completion alert (optional)" aria-label="Work email for completion alert" />
+      <button type="submit" class="btn btn-teal">Notify Me by Email</button>
+      <button type="button" class="btn btn-primary" data-checkout-sku="dbcviz_pro_lifetime">Skip Queue — Instant Fast Lane ($39)</button>
+    </form>
+    <div id="g66-notify-msg" style="margin-top:8px;font-size:0.83rem;color:var(--teal);font-weight:600;"></div>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Open-Source GitHub Actions DBC Diff Gate (<code>open-compliance-labs/dbc-diff-action</code>)</h2>
+    <a href="https://github.com/open-compliance-labs/dbc-diff-action" target="_blank" rel="noopener" class="btn btn-sm">View MIT Repo on GitHub &rarr;</a>
+  </div>
+  <p style="color:var(--ink-muted);margin-top:0;">Automate structural DBC reviews on every firmware pull request. Enter your repository's <code>.dbc</code> path below to generate a drop-in GitHub Actions workflow that flags wire-breaking shifts automatically:</p>
+  <div class="input-row" style="margin-bottom:10px;">
+    <input id="ci-dbc-path" type="text" value="can/vehicle_bms.dbc" placeholder="Path to .dbc file in repo (e.g. can/vehicle_bms.dbc)" aria-label="DBC file path in repository" />
+    <button type="button" id="btn-copy-ci-yaml" class="btn btn-primary">Copy .github/workflows/dbc-diff.yml</button>
+  </div>
+  <pre id="ci-yaml-out" class="code-out" style="min-height:160px;"></pre>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">Side-by-Side DBC File Compare: Severity Rules for Firmware &amp; HIL Reviews</h2>
+  <p style="color:var(--ink-muted);">A single unreviewed scale factor change (for example <code>0.1</code> to <code>0.05</code> on <code>PackVoltage</code>) or a 4-bit shift on <code>MaxCellTemp</code> causes silent telemetry corruption on test benches. When you run a side-by-side DBC file compare in DBCViz, the engine parses both revisions into canonical message-and-signal trees—matching every <code>BO_</code> message by numeric CAN ID and every <code>SG_</code> signal by identifier—so cosmetic comment rewrites or whitespace reformatting never hide real wire-format regressions.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Diff Event</th><th>Severity</th><th>Wire-Compatibility Impact</th><th>Recommended CI/CD Gate Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>BO_ Message Removed</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>Downstream ECUs hit CAN timeout faults immediately</td><td>Block PR merge unless deprecation flag set</td></tr>
+        <tr><td><strong>BO_ DLC Length Changed</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>ISO-TP / hardware acceptance filters drop truncated frames</td><td>Fail CI check; require synchronized ECU flash</td></tr>
+        <tr><td><strong>SG_ Start Bit or Length Shifted</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>Bitfield unpackers read garbage bits from adjacent signals</td><td>Fail CI check; verify on 64-bit matrix first</td></tr>
+        <tr><td><strong>SG_ Endianness (@0 vs @1) Flipped</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>Byte-swapped physical values (e.g. 256&times; torque error)</td><td>Fail CI check unconditionally</td></tr>
+        <tr><td><strong>SG_ Scale or Offset Modified</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>Silent physical unit drift in BMS protection thresholds</td><td>Require firmware lead sign-off</td></tr>
+        <tr><td><strong>SG_ Sign (+ vs -) Changed</strong></td><td><span class="badge badge-breaking">BREAKING</span></td><td>Regenerative negative current wraps to +65,535 A</td><td>Fail CI check unconditionally</td></tr>
+        <tr><td><strong>New BO_ or Non-Overlapping SG_ Added</strong></td><td><span class="badge badge-added">ADDED</span></td><td>Backward-compatible on unused arbitration IDs / spare bits</td><td>Pass with automated PR summary table</td></tr>
+        <tr><td><strong>CM_ Comment or VAL_ Label Updated</strong></td><td><span class="badge badge-modified">MODIFIED</span></td><td>Documentation-only change; wire bits untouched</td><td>Auto-approve for docs / QA teams</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Real-World Side-by-Side DBC Compare Case Study: Catching a Silent 800V BMS Drift</h3>
+  <p style="color:var(--ink-muted);">During a supplier handoff between BMS firmware v2.3 and v2.4, a tier-1 vendor re-exported their master <code>vehicle_can.dbc</code> from Vector CANdb++. The raw <code>git diff</code> showed <strong>1,842 modified lines</strong> because CANdb++ re-sorted <code>BA_</code> attribute lines alphabetically and reformatted German comments. Buried at line 1,419, <code>PackVoltage</code> changed its scale factor from <code>(0.1, 0)</code> to <code>(0.05, 0)</code> and <code>MaxCellTemp</code> shifted from bit <code>32</code> to bit <code>36</code>. Every reviewer skimmed past the noisy Git diff, and the dynamometer bench tripped an under-voltage shutdown two hours later. Running the exact two files through a structural side-by-side DBC file compare surfaces both breaking wire changes in <strong>2 rows at the top of the report</strong> while filtering out all 1,840 cosmetic lines.</p>
+  <h3>Comparing DBC Revisions Safely Inside Air-Gapped &amp; Regulated Engineering Teams</h3>
+  <p style="color:var(--ink-muted);">Automotive OEMs, robotics startups, and heavy-equipment manufacturers frequently operate under strict NDA clauses that prohibit uploading prototype CAN matrices to third-party servers. DBCViz executes the entire structural DBC compare algorithm inside your local browser memory—zero bytes of Rev A or Rev B are ever transmitted over HTTPS. For GitHub and GitLab pull requests, our Engineering Team plan ($49/mo or $390/yr) exposes the same deterministic severity rules as a CI/CD check that comments breaking diffs directly on every firmware PR.</p>
+  <h3>Side-by-Side DBC File Compare Checklist Before Releasing ECU Firmware</h3>
+  <p style="color:var(--ink-muted);">Before tagging a vehicle software release candidate, run your previous baseline and candidate <code>.dbc</code> files through this five-point structural verification workflow:</p>
+  <ol style="color:var(--ink-muted);line-height:1.7;">
+    <li><strong>Audit Arbitration ID Collisions &amp; Removed Frames:</strong> Confirm no legacy 11-bit standard ID or 29-bit SAE J1939 extended PGN was accidentally dropped or reassigned to a different transmitter ECU (<code>BU_</code>). Missing messages trigger immediate DTC communication timeouts on instrument clusters and VCU supervisors.</li>
+    <li><strong>Verify DLC Expansion Safety (CAN 2.0B to CAN-FD):</strong> Growing a message from 8 bytes to 16 or 64 bytes breaks older CAN 2.0B controllers sharing the same physical bus unless gateways strip or remap frames. Side-by-side DBC file compare highlights every DLC change at the top of the diff table.</li>
+    <li><strong>Inspect Bit Start, Bit Length, and Endianness Locks:</strong> Changing a signal from 12 bits to 16 bits or switching Motorola big-endian (<code>@0</code>) to Intel little-endian (<code>@1</code>) corrupts adjacent signals unless both transmitter and receiver firmware flash simultaneously. Pair DBC Compare with our <a href="viewer.html">64-Bit CAN Layout Matrix</a> to verify zero overlapping bits.</li>
+    <li><strong>Check Physical Scale, Offset, and Signedness Boundaries:</strong> Subtle calibration edits—such as shifting a temperature offset from <code>-40</code> to <code>-50</code> or widening a current sensor range from unsigned (<code>+</code>) to signed (<code>-</code>)—pass compilation without warnings yet break BMS derating curves during thermal testing.</li>
+    <li><strong>Validate Enum Value Tables (<code>VAL_</code>) &amp; Multiplexor Keys:</strong> Confirm newly added fault codes or contactor states do not overwrite existing enum integers consumed by diagnostic testers, OBD-II scan tools, or cloud fleet telematics decoders.</li>
+  </ol>
+  <h3>How DBC Compare Integrates With Automotive Git Workflows &amp; Hardware-in-the-Loop (HIL)</h3>
+  <p style="color:var(--ink-muted);">Modern EV and autonomous vehicle teams version-control their master CAN databases inside Git repositories alongside C, C++, and Rust ECU firmware. However, standard pull-request viewers treat <code>.dbc</code> files as flat text. Whenever an engineer saves a file in Vector CANdb++, Kvaser Database Editor, or an Excel-to-DBC export script, hundreds of unrelated <code>BA_</code> cycle-time attributes and <code>CM_</code> comment blocks reorder across the file. By running a dedicated side-by-side DBC file compare before approving pull requests, firmware reviewers separate true wire-protocol contract changes from benign metadata formatting in seconds. Teams on DBCViz Pro ($39 one-time) export clean HTML diff summaries for ISO 26262 audit trails, while Team plans ($49/mo or $390/yr) automate breaking-change diff gates inside GitHub Actions and GitLab CI.</p>
+  <div class="faq-item"><h3>Why is side-by-side DBC file compare better than plain Git diff?</h3><p>Plain Git text diffs compare lines sequentially, so reordered <code>BA_</code> attributes or comment edits bury breaking bitfield shifts in thousands of lines of noise. DBCViz parses both files semantically by CAN ID and signal name, surfacing breaking wire-format edits first.</p></div>
+  <div class="faq-item"><h3>Can I compare a Classic CAN 2.0B DBC against a CAN-FD migration revision?</h3><p>Yes. DBCViz compares DLC expansions (for example 8 bytes to 16 or 64 bytes), flags any existing signals whose bit offsets shifted during CAN-FD repacking, and cleanly lists newly appended signals in bytes 8 through 63.</p></div>
+  <div style="margin-top:14px;padding:14px 16px;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;">
+    <strong>Cite &amp; Reference This Structural DBC Diff Taxonomy</strong>
+    <pre class="code-out" style="min-height:auto;padding:10px 12px;font-size:0.78rem;">DBCViz (2026). Structural CAN/CAN-FD DBC File Compare &amp; Breaking-Change Diff Taxonomy. https://dbcviz.com/dbc-compare (Updated 2026-12-13)</pre>
+  </div>
+  
+<div class="next-step-grid" aria-label="Next engineering workflow steps">
+  <a class="next-card" href="compare.html">
+    <strong>Next Step 1: Compare Two DBC Revisions &rarr;</strong>
+    <span>Catch breaking CAN ID collisions, bit shifts, and scale/offset regressions before flashing ECUs.</span>
+  </a>
+  <a class="next-card" href="plotter.html">
+    <strong>Next Step 2: Plot ASC / CSV CAN Waveforms &rarr;</strong>
+    <span>Map live hex CAN frames against your DBC signals on an interactive multi-channel oscilloscope.</span>
+  </a>
+  <a class="next-card" href="codegen.html">
+    <strong>Next Step 3: Export C / Python / Rust Code &rarr;</strong>
+    <span>Generate MISRA-friendly C structs, Python dataclasses, or no_std Rust decoders in 1 click.</span>
+  </a>
+</div>
+</section></div></main>
+  <script src="client.js"></script>
+</body>
+</html>

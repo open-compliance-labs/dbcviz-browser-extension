@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DBC File Viewer Online — Free CAN Bit Matrix | DBCViz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="viewer.html"><span class="brand-mark">DBC</span><span>DBCViz Offline</span></a>
+      <nav class="main-nav">
+        <a href="viewer.html" class="active">DBC Viewer</a><a href="compare.html" class="">DBC Compare</a><a href="plotter.html" class="">Log Plotter</a><a href="codegen.html" class="">DBC to Code</a>
+        <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="nav-cta">Web Pro ($39)</a>
+      </nav>
+    </div>
+  </header>
+  <main><div class="wrap">
+<section class="hero">
+  <div class="hero-kicker">100% BROWSER-LOCAL · ZERO FILE UPLOADS · MACOS / WINDOWS / LINUX · UPDATED DEC 13, 2026</div>
+  <h1>Online DBC File Viewer &amp; CAN Bus Bit-Matrix Workbench</h1>
+  <p class="hero-lead"><strong>DBCViz is a zero-upload, browser-local DBC file viewer</strong> that lets automotive, EV battery, and robotics engineers open, inspect, validate, and decode CAN 2.0B, CAN-FD, OBD-II, and SAE J1939 <code>.dbc</code> databases directly in Chrome, Safari, or Firefox—without installing unsigned Windows <code>.exe</code> binaries or uploading confidential OEM files to cloud servers.</p>
+  <div class="trust-strip">
+    <span>&#10003; 64-Bit Motorola &amp; Intel Matrix</span>
+    <span>&#10003; Overlap Collision Detector</span>
+    <span>&#10003; Side-by-Side DBC Diff</span>
+    <span>&#10003; ASC/CSV Oscilloscope Plotter</span>
+    <span>&#10003; Stripe &amp; Apple Pay · Tax Invoice Ready</span>
+  </div>
+</section>
+
+<section class="panel" aria-label="Interactive DBC File Viewer">
+  <div class="preset-bar">
+    <span class="preset-label">1-CLICK PRESETS:</span>
+    <button type="button" class="btn btn-sm active-preset" data-dbc-preset="ev-bms">EV Battery BMS (800V)</button>
+    <button type="button" class="btn btn-sm" data-dbc-preset="obd2-powertrain">OBD-II Powertrain</button>
+    <button type="button" class="btn btn-sm" data-dbc-preset="j1939-truck">SAE J1939 Truck (29-bit)</button>
+    <button type="button" class="btn btn-sm" data-dbc-preset="robotics-esc">Robotics / Drone ESC</button>
+    <button type="button" class="btn btn-sm" data-dbc-preset="german-oem">German OEM (DE&rarr;EN)</button>
+    <button type="button" class="btn btn-sm active-preset" id="btn-de-en-glossary">DE &rarr; EN Glossary: ON</button>
+    <button type="button" class="btn btn-sm" id="btn-save-library">Save Snapshot to Browser</button>
+    <button type="button" class="btn btn-sm" id="btn-copy-share">Copy Share Link</button>
+  </div>
+
+  <div id="dbc-dropzone" class="dropzone">
+    <span><strong>Drop a local <code>.dbc</code> file here</strong> (up to 20MB · parsed offline in browser RAM, 0 bytes uploaded)</span>
+    <input id="dbc-file-upload" type="file" accept=".dbc,.txt" aria-label="Upload local DBC file" />
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi-card"><div class="k-label">CAN Messages (BO_)</div><div class="k-val" id="kpi-msgs">3</div></div>
+    <div class="kpi-card"><div class="k-label">Signals (SG_)</div><div class="k-val" id="kpi-sigs">13</div></div>
+    <div class="kpi-card"><div class="k-label">ECU Nodes (BU_)</div><div class="k-val" id="kpi-nodes">4</div></div>
+    <div class="kpi-card"><div class="k-label">Local File Size</div><div class="k-val" id="kpi-bytes">1.3 KB</div></div>
+  </div>
+
+  <div class="workbench-split">
+    <div>
+      <div class="panel-head">
+        <h2>Raw DBC Source (Live Editable)</h2>
+        <span class="badge badge-info">Instant Re-Parse</span>
+      </div>
+      <textarea id="dbc-viewer-input" class="code-in" aria-label="DBC source text"></textarea>
+      <div style="margin-top:12px;">
+        <div class="panel-head"><h3>My Saved Snapshots (Local Asset Library)</h3></div>
+        <div id="asset-library-list" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel-head">
+        <h2>Message Inspector &amp; 64-Bit CAN Layout Matrix</h2>
+      </div>
+      <div class="input-row" style="margin-top:0;margin-bottom:10px;">
+        <select id="dbc-msg-select" aria-label="Select CAN message"></select>
+        <input id="dbc-signal-filter" type="text" placeholder="Filter signals or unit (e.g. V, RPM, Temp)..." aria-label="Filter CAN signals" />
+      </div>
+      <div id="dbc-msg-meta" style="margin-bottom:8px;"></div>
+      <div id="dbc-bit-matrix" class="bit-matrix-wrap"></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Signal</th><th>Bits</th><th>Order / Sign</th><th>Scale &amp; Offset</th><th>Range &amp; Unit</th><th>Values / RX</th></tr>
+          </thead>
+          <tbody id="dbc-signals-tbody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;">
+        <div class="panel-head">
+          <h3>Instant C Struct Preview</h3>
+          <a href="codegen.html" class="btn btn-sm">Open Full C / Python / Rust Generator &rarr;</a>
+        </div>
+        <pre id="dbc-quick-code" class="code-out" style="min-height:110px;"></pre>
+      </div>
+    </div>
+  </div>
+  
+<div class="lane-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <strong>Batch Multi-File Report &amp; Full 1M-Frame Export</strong>
+      <div style="font-size:0.84rem;color:var(--ink-muted);">Free browser inspection is unlimited up to 20MB locally. Cloud batch reports use Fast Lane (instant for Pro/Team) or Free Slow Queue (shared non-priority queue).</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" data-slow-lane-trigger="1">Run in Free Slow Queue</button>
+      <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn btn-primary">Upgrade to Pro Fast Lane ($39)</a>
+    </div>
+  </div>
+  <div id="g66-slow-lane-status" class="lane-status" role="status" aria-live="polite">
+    <div><strong>Free Slow Queue Active:</strong> <span id="g66-queue-eta">Queued in shared free lane — resources are limited during peak hours. Please keep this page open while processing continues safely without errors.</span></div>
+    <form id="g66-email-notify-form" class="input-row">
+      <input id="g66-notify-email" type="email" placeholder="Work email for completion alert (optional)" aria-label="Work email for completion alert" />
+      <button type="submit" class="btn btn-teal">Notify Me by Email</button>
+      <button type="button" class="btn btn-primary" data-checkout-sku="dbcviz_pro_lifetime">Skip Queue — Instant Fast Lane ($39)</button>
+    </form>
+    <div id="g66-notify-msg" style="margin-top:8px;font-size:0.83rem;color:var(--teal);font-weight:600;"></div>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">Built for Automotive, EV Battery &amp; Robotics Engineering Workflows</h2>
+  <p style="color:var(--ink-muted);margin-top:0;">When OEM IT policies block unsigned Windows installers or your firmware team builds on macOS, waiting for a $5,000+ desktop license stalls debugging. DBCViz puts the complete DBC inspection, revision diff, trace plotting, and code generation loop into a single fast browser workspace.</p>
+  <div class="grid-3">
+    <div style="padding:14px;background:var(--surface-alt);border-radius:10px;border:1px solid var(--border);">
+      <strong>1. EV BMS &amp; Powertrain Firmware</strong>
+      <p style="margin:6px 0 0;font-size:0.86rem;color:var(--ink-muted);">Verify 11-bit and 29-bit CAN frames, inspect Motorola vs Intel bit-packing across 8 bytes, and spot overlapping signal bits before compiling ECU firmware.</p>
+    </div>
+    <div style="padding:14px;background:var(--surface-alt);border-radius:10px;border:1px solid var(--border);">
+      <strong>2. Git PR Reviews &amp; Supplier Handoffs</strong>
+      <p style="margin:6px 0 0;font-size:0.86rem;color:var(--ink-muted);">Raw Git diffs on 10,000-line <code>.dbc</code> files hide silent scaling regressions. Use <a href="compare.html">DBC Compare</a> to isolate breaking CAN ID and offset shifts in seconds.</p>
+    </div>
+    <div style="padding:14px;background:var(--surface-alt);border-radius:10px;border:1px solid var(--border);">
+      <strong>3. Bench Testing &amp; Fleet Diagnostics</strong>
+      <p style="margin:6px 0 0;font-size:0.86rem;color:var(--ink-muted);">Drop raw hex <code>.asc</code> or <code>.csv</code> bench captures into the <a href="plotter.html">CAN Log Plotter</a> to visualize pack voltage, current, and fault flags with zero Python setup.</p>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">Honest Tool Comparison: Vector CANoe vs DBC Utility vs DBCViz (2026)</h2>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Capability</th><th>Vector CANoe / CANdb++</th><th>DBC Utility Desktop ($34)</th><th>DBCViz Online (Web Pro $39)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Operating Systems</strong></td><td>Windows only (dongle/license server)</td><td>Windows &amp; Linux installer only (no macOS)</td><td><strong>macOS, Windows, Linux (Zero install)</strong></td></tr>
+        <tr><td><strong>Data Privacy</strong></td><td>Local desktop</td><td>Local desktop</td><td><strong>100% browser RAM local (0 server upload)</strong></td></tr>
+        <tr><td><strong>Instant Pre-Purchase Try</strong></td><td>Enterprise quote required</td><td>Must buy $34 &amp; install binary first</td><td><strong>Instant interactive 64-bit workbench</strong></td></tr>
+        <tr><td><strong>Visual 8x8 Bit-Layout Matrix</strong></td><td>Yes (CANdb++)</td><td>Yes (desktop)</td><td><strong>Yes + automatic bit-overlap alerts</strong></td></tr>
+        <tr><td><strong>Side-by-Side Structural Diff</strong></td><td>Add-on / manual export</td><td>Yes</td><td><strong>Yes (BREAKING vs ADDED severity badges)</strong></td></tr>
+        <tr><td><strong>C / Python / Rust Codegen</strong></td><td>Requires separate toolchain</td><td>Not included</td><td><strong>Built-in 1-click struct &amp; decoder export</strong></td></tr>
+        <tr><td><strong>Pricing Transparency</strong></td><td>$3,000–$15,000+ / seat</td><td>$34 one-time (2 devices, 1yr updates)</td><td><strong>Free tier · $39 Pro · $49/mo or $390/yr Team</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+<div class="next-step-grid" aria-label="Next engineering workflow steps">
+  <a class="next-card" href="compare.html">
+    <strong>Next Step 1: Compare Two DBC Revisions &rarr;</strong>
+    <span>Catch breaking CAN ID collisions, bit shifts, and scale/offset regressions before flashing ECUs.</span>
+  </a>
+  <a class="next-card" href="plotter.html">
+    <strong>Next Step 2: Plot ASC / CSV CAN Waveforms &rarr;</strong>
+    <span>Map live hex CAN frames against your DBC signals on an interactive multi-channel oscilloscope.</span>
+  </a>
+  <a class="next-card" href="codegen.html">
+    <strong>Next Step 3: Export C / Python / Rust Code &rarr;</strong>
+    <span>Generate MISRA-friendly C structs, Python dataclasses, or no_std Rust decoders in 1 click.</span>
+  </a>
+</div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">CAN 2.0B vs CAN-FD Payload DLC Lookup &amp; Signal Packing Reference</h2>
+  <p style="color:var(--ink-muted);margin-top:0;">A reliable DBC file viewer must validate frame payload length (DLC) and endianness rules before firmware teams commit bitfields to production ECUs. Classic CAN 2.0B frames carry 0 to 8 bytes per frame, whereas ISO 11898-1 CAN-FD frames jump non-linearly from 8 bytes up to 64 bytes for high-throughput ADAS perception, lidar health packets, and 800V BMS cell-tap arrays.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>CAN DLC Code</th><th>Payload Bytes</th><th>Total Signal Bits</th><th>Protocol Standard</th><th>Typical Automotive / Robotics Use Case</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">0 – 8</td><td>0 – 8 bytes</td><td>0 – 64 bits</td><td>CAN 2.0A / 2.0B / J1939</td><td>Powertrain RPM, BMS pack voltage/current, OBD-II PIDs, ESC telemetry</td></tr>
+        <tr><td class="mono">9 (0x9)</td><td>12 bytes</td><td>96 bits</td><td>ISO CAN-FD</td><td>Multi-axis IMU quaternions + timestamp with CRC-8 counter</td></tr>
+        <tr><td class="mono">10 (0xA)</td><td>16 bytes</td><td>128 bits</td><td>ISO CAN-FD</td><td>Dual-inverter torque vectoring &amp; three-phase stator temperatures</td></tr>
+        <tr><td class="mono">12 (0xC)</td><td>24 bytes</td><td>192 bits</td><td>ISO CAN-FD</td><td>BMS module cell-voltage bank (12 × 16-bit millivolt taps)</td></tr>
+        <tr><td class="mono">15 (0xF)</td><td>64 bytes</td><td>512 bits</td><td>ISO CAN-FD</td><td>Radar object lists, OTA UDS block transfer, full thermal zone matrix</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Worked Hex Example: Decoding an 800V BMS Frame in the DBC File Viewer</h3>
+  <p style="color:var(--ink-muted);">Consider message <code>BO_ 256 BMS_PackStatus: 8 BMS</code> carrying raw hex bytes <code>A4 1E F6 FF 32 00 50 02</code>. Signal <code>PackVoltage : 0|16@1+ (0.1,0) [0|800] "V"</code> uses Intel little-endian (<code>@1</code>), so Byte 0 (<code>0xA4</code>) is the low byte and Byte 1 (<code>0x1E</code>) is the high byte: <code>0x1EA4 = 7844</code> raw counts &times; <code>0.1 V</code> = <strong>784.4 V</strong>. Next, <code>PackCurrent : 16|16@1- (0.1,0) [-500|500] "A"</code> is signed two's-complement (<code>-</code>): bytes <code>F6 FF</code> equal <code>0xFFF6 = -10</code> raw counts &times; <code>0.1 A</code> = <strong>-1.0 A</strong> (regenerative charge). Finally, <code>MaxCellTemp : 32|8@1+ (1,-40) [-40|125] "C"</code> takes byte <code>0x32 = 50</code>, applies offset <code>-40</code>, and reads <strong>10 &deg;C</strong>. DBCViz computes these exact bit coordinates visually on the 8&times;8 matrix so you catch swapped Motorola/Intel flags or overlapping bit ranges in under five seconds.</p>
+  <h3>Common DBC File Viewer Parsing Edge Cases Handled Automatically</h3>
+  <ul style="color:var(--ink-muted);line-height:1.7;">
+    <li><strong>29-bit Extended Flag Bit (<code>0x80000000</code>):</strong> SAE J1939 and NMEA 2000 databases encode extended arbitration IDs by adding <code>2147483648</code> to the decimal <code>BO_</code> header. DBCViz masks off bit 31 cleanly so <code>2364540158</code> displays as <code>0x0CF004FE</code> (PGN <code>61444</code> / EEC1).</li>
+    <li><strong>Multiplexed Signals (<code>M</code> / <code>m0</code>, <code>m1</code>):</strong> Multiplexor switches let a single CAN ID carry dozens of cell-voltage pages without exhausting arbitration IDs. DBCViz preserves multiplex metadata alongside every <code>SG_</code> row.</li>
+    <li><strong>Zero-Upload Corporate Security:</strong> Defense, tier-1 automotive, and EV OEM security policies strictly forbid uploading pre-production vehicle network databases to cloud SaaS parsers. Because DBCViz runs inside your browser tab's local JavaScript runtime, zero bytes of your <code>.dbc</code> text ever touch our servers. Review our <a href="https://dbcviz.com/safety" target="_blank" rel="noopener">Zero-Upload Security Architecture</a> or compare workflows in <a href="https://dbcviz.com/vs-dbcutility" target="_blank" rel="noopener">DBCViz vs DBC Utility</a>.</li>
+  </ul>
+  <div style="margin-top:16px;padding:14px 16px;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;">
+    <strong>Cite &amp; Reference This Workbench / Raw Benchmark Data</strong>
+    <p style="margin:6px 0 8px;font-size:0.86rem;color:var(--ink-muted);">Citing DBCViz in firmware documentation, university Formula SAE papers, or GitHub READMEs? Copy our canonical citation or load raw sample DBC definitions directly via URL presets (<code>?preset=ev-bms</code>, <code>?preset=j1939-truck</code>) or machine-readable <a href="/llms.txt">llms.txt</a> / <a href="/api/mcp">MCP JSON-RPC</a>.</p>
+    <pre class="code-out" style="min-height:auto;padding:10px 12px;font-size:0.78rem;">DBCViz (2026). Browser-Local CAN &amp; CAN-FD DBC File Viewer and 64-Bit Signal Layout Matrix. https://dbcviz.com/ (Updated 2026-12-13)</pre>
+  </div>
+</section>
+
+<section>
+  <h2 class="section-title">Frequently Asked Questions</h2>
+  <div class="faq-item"><h3>Does DBCViz upload my proprietary OEM .dbc file to any cloud server?</h3><p>No. Every DBC parse, 64-bit matrix render, diff comparison, and ASC trace decode executes strictly inside your local browser JavaScript engine. Disconnect your Wi-Fi after loading the page and the workbench still runs identically.</p></div>
+  <div class="faq-item"><h3>Can DBCViz detect accidental bit overlaps in CAN messages?</h3><p>Yes. Whenever two <code>SG_</code> signal definitions claim the same bit coordinate inside an 8-byte CAN frame (a common bug when editing Motorola big-endian start bits manually), DBCViz highlights the colliding cells in red and displays an exact overlap bit count.</p></div>
+  <div class="faq-item"><h3>How does DBCViz handle SAE J1939 29-bit extended CAN IDs?</h3><p>DBC files encode 29-bit extended frames by setting bit 31 (<code>0x80000000</code>) on the decimal <code>BO_</code> identifier. DBCViz automatically strips the extended flag bit, displays the clean 8-digit hex ID (e.g., <code>0x0CF004FE</code> for EEC1), and labels the message as 29-bit Extended.</p></div>
+  <div class="faq-item"><h3>Can my company reimburse a Pro or Team license?</h3><p>Yes. Every checkout runs through Stripe Hosted Checkout (supporting corporate cards, Apple Pay, Google Pay, and Link) and automatically issues a downloadable PDF tax receipt suitable for engineering software expense reports.</p></div>
+</section></div></main>
+  <script src="client.js"></script>
+</body>
+</html>

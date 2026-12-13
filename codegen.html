@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DBC to C, Python & Rust Code Generator Online | DBCViz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="viewer.html"><span class="brand-mark">DBC</span><span>DBCViz Offline</span></a>
+      <nav class="main-nav">
+        <a href="viewer.html" class="">DBC Viewer</a><a href="compare.html" class="">DBC Compare</a><a href="plotter.html" class="">Log Plotter</a><a href="codegen.html" class="active">DBC to Code</a>
+        <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="nav-cta">Web Pro ($39)</a>
+      </nav>
+    </div>
+  </header>
+  <main><div class="wrap">
+<section class="hero">
+  <div class="hero-kicker">INSTANT CODEGEN · C / PYTHON / RUST / JSON · BROWSER-LOCAL</div>
+  <h1>DBC to C, Python, Rust &amp; JSON Code Generator</h1>
+  <p class="hero-lead"><strong>Answer-First:</strong> Transform any CAN or CAN-FD <code>.dbc</code> database into ready-to-compile C structs, Python dataclasses, <code>no_std</code> Rust structs, or clean JSON dictionaries in one click.</p>
+</section>
+
+<section class="panel">
+  <div class="workbench-split">
+    <div>
+      <div class="panel-head"><h2>Input DBC File</h2></div>
+      <textarea id="dbc-codegen-input" class="code-in" aria-label="DBC input for code generation"></textarea>
+    </div>
+    <div>
+      <div class="panel-head">
+        <h2>Generated Output</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <select id="dbc-codegen-lang" aria-label="Select target programming language" style="padding:6px 10px;border:1px solid var(--border);border-radius:7px;">
+            <option value="c">C Structs (stdint.h)</option>
+            <option value="python">Python Dataclasses</option>
+            <option value="rust">Rust (no_std)</option>
+            <option value="json">Structured JSON</option>
+          </select>
+          <button type="button" id="btn-copy-codegen" class="btn btn-primary btn-sm">Copy Generated Code</button>
+        </div>
+      </div>
+      <pre id="dbc-codegen-output" class="code-out"></pre>
+    </div>
+  </div>
+  
+<div class="lane-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <strong>Batch Multi-File Report &amp; Full 1M-Frame Export</strong>
+      <div style="font-size:0.84rem;color:var(--ink-muted);">Free browser inspection is unlimited up to 20MB locally. Cloud batch reports use Fast Lane (instant for Pro/Team) or Free Slow Queue (shared non-priority queue).</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" data-slow-lane-trigger="1">Run in Free Slow Queue</button>
+      <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn btn-primary">Upgrade to Pro Fast Lane ($39)</a>
+    </div>
+  </div>
+  <div id="g66-slow-lane-status" class="lane-status" role="status" aria-live="polite">
+    <div><strong>Free Slow Queue Active:</strong> <span id="g66-queue-eta">Queued in shared free lane — resources are limited during peak hours. Please keep this page open while processing continues safely without errors.</span></div>
+    <form id="g66-email-notify-form" class="input-row">
+      <input id="g66-notify-email" type="email" placeholder="Work email for completion alert (optional)" aria-label="Work email for completion alert" />
+      <button type="submit" class="btn btn-teal">Notify Me by Email</button>
+      <button type="button" class="btn btn-primary" data-checkout-sku="dbcviz_pro_lifetime">Skip Queue — Instant Fast Lane ($39)</button>
+    </form>
+    <div id="g66-notify-msg" style="margin-top:8px;font-size:0.83rem;color:var(--teal);font-weight:600;"></div>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">Target Language Comparison: Generated C99 vs Python vs Rust vs JSON</h2>
+  <p style="color:var(--ink-muted);">Hand-writing CAN bit-shift unpackers introduces off-by-one endianness bugs whenever a vehicle database evolves. Generating strongly typed C99, Python, Rust, or JSON definitions straight from the authoritative <code>.dbc</code> file guarantees your ECU firmware, HIL test benches, and cloud telemetry pipelines share identical scaling factors and physical ranges.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Target Output</th><th>Runtime / Compiler Target</th><th>Memory Footprint</th><th>Best Engineering Use Case</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>C99 (<code>stdint.h</code>)</strong></td><td>STM32, NXP S32K, TI C2000, Infineon Aurix</td><td>Zero heap allocation (stack/static)</td><td>Production automotive ECUs, BMS controllers, MISRA-C compliance</td></tr>
+        <tr><td><strong>Python Dataclasses</strong></td><td>Python 3.10+, pytest, Jupyter, FastAPI</td><td>Interpreted (rapid prototyping)</td><td>HIL bench scripts, end-of-line factory test rigs, data pipelines</td></tr>
+        <tr><td><strong>Rust (<code>no_std</code>)</strong></td><td>ARM Cortex-M, RISC-V, Linux edge gateways</td><td>Zero-cost abstractions, bounds checked</td><td>Autonomous robotics, flight controllers, safe telemetry daemons</td></tr>
+        <tr><td><strong>Structured JSON</strong></td><td>TypeScript, Go, Grafana, React dashboards</td><td>Human-readable schema document</td><td>Web fleet dashboards, LLM/MCP agents, automated documentation</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Avoiding Bitfield Portability Traps in Embedded C &amp; Rust Firmware</h3>
+  <p style="color:var(--ink-muted);">Experienced embedded engineers avoid C compiler bitfields (<code>uint16_t voltage : 12;</code>) for CAN serialization because the ISO C standard leaves bitfield packing order, padding, and alignment implementation-defined across GCC, Clang, GHS, and Tasking compilers. A deterministic DBC to C code generator must instead output clean fixed-width types (<code>uint8_t</code>, <code>int16_t</code>, <code>uint32_t</code>, <code>float</code>) annotated with exact CAN arbitration ID macros, start bit, bit length, byte order, and physical scaling comments so your pack and unpack routines remain 100% deterministic across little-endian ARM Cortex-M4/M7, RISC-V, and big-endian PowerPC automotive microcontrollers.</p>
+  <h3>Benchmarking DBC to C Code Generator Workflows Across Embedded ECUs</h3>
+  <p style="color:var(--ink-muted);">On typical 800V EV battery management systems (30 to 120 CAN messages) or industrial J1939 gateways (200+ PGNs), hand-coding signal unpackers consumes 2 to 4 engineering days per hardware revision and frequently introduces subtle off-by-one shift errors. Using a browser-local DBC to C code generator cuts schema-to-header turnaround to under 2 seconds while keeping proprietary OEM databases strictly inside local RAM:</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Firmware Metric</th><th>Manual C Bit-Packing</th><th>Python cantools CLI</th><th>DBCViz Online DBC to C Code Generator</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Setup Time on macOS / Windows</strong></td><td>0 min (error-prone)</td><td>15 – 45 min (Python venv + deps)</td><td><strong>0 sec (instant browser tab)</strong></td></tr>
+        <tr><td><strong>100-Message Header Generation</strong></td><td>12 – 20 hours</td><td>0.4 sec</td><td><strong>&lt; 0.05 sec in local RAM</strong></td></tr>
+        <tr><td><strong>MISRA-C 2012 Fixed-Width Types</strong></td><td>Manual review</td><td>Requires template flags</td><td><strong>Default <code>stdint.h</code> output</strong></td></tr>
+        <tr><td><strong>Heap Allocation (<code>malloc</code>)</strong></td><td>0 bytes</td><td>0 bytes (C target)</td><td><strong>0 bytes (stack/static safe)</strong></td></tr>
+        <tr><td><strong>Visual 64-Bit Overlap Verification</strong></td><td>None</td><td>CLI text dump only</td><td><strong>1-click <a href="viewer.html">64-bit matrix check</a></strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>How Generated C99 Pack/Unpack Structs Handle Scaling, Offsets &amp; Signed Extensions</h3>
+  <p style="color:var(--ink-muted);">When converting a DBC signal such as <code>SG_ PackCurrent : 16|16@1- (0.1,0) [-500|500] "A"</code> into C code, three mechanical details prevent costly bench bugs:</p>
+  <ol style="color:var(--ink-muted);line-height:1.7;">
+    <li><strong>Explicit Signed Two's-Complement Sign Extension:</strong> For non-standard bit widths like 10-bit, 12-bit, or 14-bit signed signals (common in steering angle sensors and yaw-rate IMUs), mask the extracted bits and propagate the top sign bit cleanly before casting to <code>int16_t</code> or <code>int32_t</code>.</li>
+    <li><strong>Integer-First Arithmetic on Non-FPU Microcontrollers:</strong> Low-cost Cortex-M0 and 16-bit automotive MCUs lack hardware floating-point units. Keep raw counts in fixed-width integers (e.g., <code>pack_voltage_raw</code> in <code>0.1 V</code> ticks = decivolts) inside high-frequency 1 ms ISR handlers, and convert to physical floats only at telemetry or diagnostic boundaries.</li>
+    <li><strong>CAN ID &amp; DLC Compile-Time Macros:</strong> Every generated message emits <code>#define CAN_ID_&lt;NAME&gt;</code> and <code>#define CAN_DLC_&lt;NAME&gt;</code> constants so hardware acceptance filters, SocketCAN masks, and unit tests stay synchronized whenever a supplier updates the DBC.</li>
+  </ol>
+  <div class="faq-item"><h3>Does this DBC to C code generator support MISRA-C 2012 and ISO 26262 workflows?</h3><p>DBCViz generates clean, heap-free C99 headers using standard <code>stdint.h</code> fixed-width integer types and avoids compiler-dependent C bitfields. Always run your organization's static analyzer (PC-lint, Polyspace, Coverity) and HIL validation suite before flashing safety-critical production ECUs.</p></div>
+  <div class="faq-item"><h3>Can I also generate Python dataclasses and Rust no_std structs from the same DBC?</h3><p>Yes. Switch the target dropdown between <strong>C Structs (stdint.h)</strong>, <strong>Python Dataclasses</strong>, <strong>Rust (no_std)</strong>, and <strong>Structured JSON</strong> to keep embedded firmware, Python HIL test scripts, and Rust telemetry daemons aligned to one source of truth.</p></div>
+  <div class="faq-item"><h3>What additional codegen features unlock with the $39 Personal Pro License?</h3><p>The free browser DBC to C code generator outputs instant struct headers and signal metadata for any file up to 20MB. Upgrading to Personal Pro ($39 one-time) unlocks complete pack/unpack C &amp; Rust implementation files, multi-file workspace exports, and automated CI/CD regeneration hooks on Team plans.</p></div>
+  <div style="margin-top:14px;padding:14px 16px;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;">
+    <strong>Cite &amp; Reference This DBC Code Generator</strong>
+    <pre class="code-out" style="min-height:auto;padding:10px 12px;font-size:0.78rem;">DBCViz (2026). Online CAN DBC to C99, Python &amp; no_std Rust Code Generator. https://dbcviz.com/dbc-to-code (Updated 2026-12-13)</pre>
+  </div>
+  
+<div class="next-step-grid" aria-label="Next engineering workflow steps">
+  <a class="next-card" href="compare.html">
+    <strong>Next Step 1: Compare Two DBC Revisions &rarr;</strong>
+    <span>Catch breaking CAN ID collisions, bit shifts, and scale/offset regressions before flashing ECUs.</span>
+  </a>
+  <a class="next-card" href="plotter.html">
+    <strong>Next Step 2: Plot ASC / CSV CAN Waveforms &rarr;</strong>
+    <span>Map live hex CAN frames against your DBC signals on an interactive multi-channel oscilloscope.</span>
+  </a>
+  <a class="next-card" href="codegen.html">
+    <strong>Next Step 3: Export C / Python / Rust Code &rarr;</strong>
+    <span>Generate MISRA-friendly C structs, Python dataclasses, or no_std Rust decoders in 1 click.</span>
+  </a>
+</div>
+</section></div></main>
+  <script src="client.js"></script>
+</body>
+</html>

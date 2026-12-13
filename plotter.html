@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CAN Bus Log Plotter — Decode ASC Traces Online | DBCViz</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="viewer.html"><span class="brand-mark">DBC</span><span>DBCViz Offline</span></a>
+      <nav class="main-nav">
+        <a href="viewer.html" class="">DBC Viewer</a><a href="compare.html" class="">DBC Compare</a><a href="plotter.html" class="active">Log Plotter</a><a href="codegen.html" class="">DBC to Code</a>
+        <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="nav-cta">Web Pro ($39)</a>
+      </nav>
+    </div>
+  </header>
+  <main><div class="wrap">
+<section class="hero">
+  <div class="hero-kicker">LIVE OSCILLOSCOPE · HEX FRAME DECODER · ZERO PYTHON SETUP</div>
+  <h1>CAN Bus Log Decoder &amp; Waveform Plotter</h1>
+  <p class="hero-lead"><strong>Answer-First:</strong> Decode raw hex Vector <code>.asc</code> CAN bus frames using any <code>.dbc</code> database directly in your browser and render multi-channel physical signal waveforms with automatic Min/Max/Average statistics.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Interactive Multi-Channel Oscilloscope</h2>
+    <span id="plot-frame-count" class="badge badge-info">Ready</span>
+  </div>
+  <div class="scope-wrap">
+    <canvas id="can-scope-canvas" class="scope-canvas" aria-label="Decoded CAN bus signal waveforms"></canvas>
+  </div>
+  <div class="table-wrap" style="margin-bottom:16px;">
+    <table class="data-table">
+      <thead><tr><th>Decoded Signal</th><th>Samples</th><th>Min</th><th>Max</th><th>Average</th></tr></thead>
+      <tbody id="can-log-stats"></tbody>
+    </table>
+  </div>
+  <div class="grid-2">
+    <div>
+      <div class="panel-head"><h3>ASC Hex CAN Trace Input</h3></div>
+      <textarea id="can-log-input" class="code-in" aria-label="ASC CAN trace input"></textarea>
+    </div>
+    <div>
+      <div class="panel-head"><h3>Active DBC Database</h3></div>
+      <textarea id="can-log-dbc" class="code-in" aria-label="Active DBC database"></textarea>
+    </div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+    <button type="button" id="btn-run-plot" class="btn btn-primary">Decode &amp; Re-Plot Waveforms</button>
+    <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn">Unlock 1M-Frame BLF/MF4 &amp; CSV Export ($39 Pro)</a>
+  </div>
+  
+<div class="lane-box">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+    <div>
+      <strong>Batch Multi-File Report &amp; Full 1M-Frame Export</strong>
+      <div style="font-size:0.84rem;color:var(--ink-muted);">Free browser inspection is unlimited up to 20MB locally. Cloud batch reports use Fast Lane (instant for Pro/Team) or Free Slow Queue (shared non-priority queue).</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button type="button" class="btn" data-slow-lane-trigger="1">Run in Free Slow Queue</button>
+      <a href="https://dbcviz.com/pricing" target="_blank" rel="noopener" class="btn btn-primary">Upgrade to Pro Fast Lane ($39)</a>
+    </div>
+  </div>
+  <div id="g66-slow-lane-status" class="lane-status" role="status" aria-live="polite">
+    <div><strong>Free Slow Queue Active:</strong> <span id="g66-queue-eta">Queued in shared free lane — resources are limited during peak hours. Please keep this page open while processing continues safely without errors.</span></div>
+    <form id="g66-email-notify-form" class="input-row">
+      <input id="g66-notify-email" type="email" placeholder="Work email for completion alert (optional)" aria-label="Work email for completion alert" />
+      <button type="submit" class="btn btn-teal">Notify Me by Email</button>
+      <button type="button" class="btn btn-primary" data-checkout-sku="dbcviz_pro_lifetime">Skip Queue — Instant Fast Lane ($39)</button>
+    </form>
+    <div id="g66-notify-msg" style="margin-top:8px;font-size:0.83rem;color:var(--teal);font-weight:600;"></div>
+  </div>
+</div>
+</section>
+
+<section class="panel">
+  <h2 class="section-title" style="margin-top:0;">CAN Bus Log Formats Compared: ASC, Candump, BLF, MF4 &amp; CSV</h2>
+  <p style="color:var(--ink-muted);">Bench captures and road-test loggers emit CAN traffic in half a dozen incompatible formats depending on whether your hardware is a Vector VN1640A, PEAK PCAN-USB, Kvaser Leaf, CSS Electronics CANedge, or Linux SocketCAN adapter. This browser-local CAN bus log plotter decodes ASCII hex frames immediately in RAM without forcing you to install Python, <code>cantools</code>, or Matplotlib virtual environments.</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr><th>Log Format</th><th>Encoding</th><th>Primary Hardware / Tool</th><th>Typical File Size (10 min)</th><th>DBCViz Support</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono"><strong>.asc</strong></td><td>Plain-text ASCII hex</td><td>Vector CANoe / CANalyzer / BusMaster</td><td>15 – 45 MB</td><td>Instant browser decode &amp; plot (Free)</td></tr>
+        <tr><td class="mono"><strong>.log (candump)</strong></td><td>Plain-text SocketCAN</td><td>Linux <code>can-utils</code> / Raspberry Pi / ROS2</td><td>12 – 35 MB</td><td>Paste hex payload frames directly (Free)</td></tr>
+        <tr><td class="mono"><strong>.csv</strong></td><td>Delimited text table</td><td>SavvyCAN / PEAK PCAN-View / spreadsheets</td><td>20 – 60 MB</td><td>Instant decode + Pro 1M-row export</td></tr>
+        <tr><td class="mono"><strong>.blf</strong></td><td>Compressed binary</td><td>Vector CANoe / CANape production loggers</td><td>3 – 12 MB</td><td>Pro Fast Lane binary stream unpack ($39)</td></tr>
+        <tr><td class="mono"><strong>.mf4 (MDF4)</strong></td><td>ASAM binary blocks</td><td>CSS CANedge / ETAS INCA / OEM fleet telematics</td><td>2 – 10 MB</td><td>Pro Fast Lane multi-bus batch export ($39)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>Step-by-Step Walkthrough: Diagnosing an EV Inverter Voltage Sag From an ASC Trace</h3>
+  <p style="color:var(--ink-muted);">Suppose a test driver reports a momentary power derate at <code>t = 1.40 s</code> during a hard acceleration pull. Raw Vector <code>.asc</code> lines look opaque—for example <code>1.400 1 100 Rx d 8 04 1D C0 09 3A 00 50 02</code>. When you load your BMS <code>.dbc</code> into the CAN bus log plotter, DBCViz matches channel 1 arbitration ID <code>0x100</code> against <code>BO_ 256 BMS_PackStatus</code>, extracts unsigned 16-bit <code>PackVoltage</code> (<code>0x1D04 = 7428 &rarr; 742.8 V</code>), signed 16-bit <code>PackCurrent</code> (<code>0x09C0 = +249.6 A</code>), and offset-encoded <code>MaxCellTemp</code> (<code>0x3A - 40 = 18 &deg;C</code>). Plotting all four channels together immediately exposes the <code>42 V</code> DC-link sag correlated with the <code>250 A</code> surge—revealing internal pack resistance growth or a loose busbar joint in under thirty seconds.</p>
+  <h3>Handling Signed Two's-Complement Signals &amp; Timestamp Jitter in Browser Plots</h3>
+  <p style="color:var(--ink-muted);">Hardware loggers often interleave 10 ms powertrain frames, 100 ms thermal frames, and asynchronous diagnostic replies inside the same trace file. DBCViz preserves each frame's floating-point capture timestamp on the horizontal axis while independently scaling each decoded physical signal onto normalized multi-channel lanes, printing exact <strong>Samples</strong>, <strong>Min</strong>, <strong>Max</strong>, and <strong>Average</strong> statistics in the summary table above the inputs. Signed signals marked with <code>-</code> in the DBC undergo strict bit-width two's-complement sign extension (e.g., 12-bit or 16-bit steering angles and regenerative currents) so negative values never wrap into false positive spikes.</p>
+  <h3>5 High-Signal Checks When Reviewing a CAN Bus Log Plotter Capture</h3>
+  <p style="color:var(--ink-muted);">Whether you are debugging a Formula SAE battery pack, a heavy-duty J1939 diesel truck, or an autonomous warehouse robot, inspecting decoded CAN bus waveforms systematically saves hours on the test bench:</p>
+  <ol style="color:var(--ink-muted);line-height:1.7;">
+    <li><strong>Confirm Bus Cycle Time &amp; Frame Drops:</strong> Check the <strong>Samples</strong> column in the summary table against expected message frequency. A 100 Hz inverter message captured over a 10-second pull should yield roughly 1,000 decoded samples; large drops indicate bus-off errors, missing 120-ohm termination resistors, or arbitration starvation.</li>
+    <li><strong>Correlate Current Surges Against DC-Link Voltage Sag:</strong> Overlay <code>PackCurrent</code> and <code>PackVoltage</code> in the CAN bus log plotter to compute effective pack DC internal resistance (<code>R_int = &Delta;V / &Delta;I</code>) directly from real driving transients.</li>
+    <li><strong>Spot Endianness &amp; Scaling Glitches Visually:</strong> If a normally smooth signal such as vehicle speed or motor RPM jumps wildly between zero and maximum range in sawtooth spikes, the DBC signal almost certainly has its Motorola (<code>@0</code>) and Intel (<code>@1</code>) byte order swapped.</li>
+    <li><strong>Verify Rolling Counters &amp; CRC Heartbeats:</strong> Plot E2E alive counters (0–15 sawtooth wave) to confirm ECU resets or missed watchdog frames never occur during high-voltage contactor closure.</li>
+    <li><strong>Flag Undecoded Hex IDs on the Bus:</strong> Unexpected CAN IDs appearing in raw <code>.asc</code> traces often expose misconfigured diagnostic testers or stale supplier firmware broadcasting deprecated arbitration IDs.</li>
+  </ol>
+  <h3>Zero-Setup Alternative to Python Cantools, SavvyCAN &amp; Vector CANalyzer</h3>
+  <p style="color:var(--ink-muted);">Many engineers default to writing disposable Python scripts with <code>python-can</code>, <code>cantools</code>, and Matplotlib just to inspect a 30-second bench capture—only to burn twenty minutes fighting virtualenv conflicts or broken OS drivers on macOS Apple Silicon. DBCViz brings an instant browser-local CAN bus log plotter to any workstation with zero installation, zero cloud uploads, and built-in side-by-side <a href="compare.html">DBC Compare</a> and <a href="codegen.html">C/Python/Rust Codegen</a> one click away.</p>
+  <div class="faq-item"><h3>Why does my CAN bus log plotter show zero decoded points for a valid ASC file?</h3><p>Check two common mismatches: first, ensure the hex CAN ID in your <code>.asc</code> log (such as <code>100</code> or <code>0CF004FEx</code>) matches a decimal <code>BO_</code> ID in the active DBC (remember <code>0x100 = 256</code>). Second, verify your trace lines include the standard <code>d &lt;DLC&gt; &lt;hex bytes&gt;</code> token format.</p></div>
+  <div class="faq-item"><h3>Can I export decoded physical signals to CSV for MATLAB or Excel?</h3><p>Yes. The Free browser workbench decodes and visualizes up to 5,000 frames locally with live statistics. Upgrading to the $39 one-time Personal Pro License unlocks 1,000,000-frame decoding and full timestamp-aligned CSV exports for MATLAB, Simulink, and Pandas.</p></div>
+  <div style="margin-top:14px;padding:14px 16px;background:var(--surface-alt);border:1px solid var(--border);border-radius:10px;">
+    <strong>Cite &amp; Reference This CAN Bus Log Plotter</strong>
+    <pre class="code-out" style="min-height:auto;padding:10px 12px;font-size:0.78rem;">DBCViz (2026). Browser-Local CAN Bus Log Plotter &amp; Vector ASC Waveform Decoder. https://dbcviz.com/can-log-plotter (Updated 2026-12-13)</pre>
+  </div>
+  
+<div class="next-step-grid" aria-label="Next engineering workflow steps">
+  <a class="next-card" href="compare.html">
+    <strong>Next Step 1: Compare Two DBC Revisions &rarr;</strong>
+    <span>Catch breaking CAN ID collisions, bit shifts, and scale/offset regressions before flashing ECUs.</span>
+  </a>
+  <a class="next-card" href="plotter.html">
+    <strong>Next Step 2: Plot ASC / CSV CAN Waveforms &rarr;</strong>
+    <span>Map live hex CAN frames against your DBC signals on an interactive multi-channel oscilloscope.</span>
+  </a>
+  <a class="next-card" href="codegen.html">
+    <strong>Next Step 3: Export C / Python / Rust Code &rarr;</strong>
+    <span>Generate MISRA-friendly C structs, Python dataclasses, or no_std Rust decoders in 1 click.</span>
+  </a>
+</div>
+</section></div></main>
+  <script src="client.js"></script>
+</body>
+</html>
